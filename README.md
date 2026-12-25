@@ -47,7 +47,7 @@ An entry looks like this. Each `POST` has an `Idempotency-Key`, so a caller that
 | Number | What happened | What to do |
 |---|---|---|
 | 400 | There was no `Idempotency-Key`, or no JSON | Send both |
-| 401, 403 | We don't know you, or your app may not do this | The answer names the line in [app.yaml](app.yaml) that would open it. Settlement decides |
+| 401, 403 | We don't know you, or your app may not do this | The answer asks for your pass, or names the line in [app.yaml](app.yaml) that would open it. Settlement decides |
 | 409 | The book has another entry of this name, or you used this key for something else | Nothing was written, and asking again does not help. To correct an entry, write a second one that turns its lines round |
 | 422 | The entry has a mistake, such as lines that do not add up | Nothing was written. The answer says which part is wrong |
 

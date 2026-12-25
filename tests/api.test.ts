@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { after, beforeEach, test, type TestContext } from 'node:test'
 import { startDatabase } from './database.ts'
 import { CALLER_KEYS, callersOf } from './callers.ts'
@@ -41,6 +42,14 @@ test('One key for two entries', async () => {
   assert.equal((await ledger('payments', 'POST /entries', payment(2, { amount: 300 }), 'one')).status, 409)
   assert.equal((await ledger('refunds', 'POST /entries', refund(1, { amount: 300 }), 'one')).status, 201, 'the key of somebody else is another key')
   assert.equal((await ledger('payments', 'POST /entries', payment(2, { amount: 300 }))).status, 400, 'without a key')
+})
+
+test('the version before and this one know the same calls, because both answer while a release goes on', async () => {
+  const { body } = await ledger('payments', 'POST /entries', coffee, 'one')
+  const [{ digest }] = await query('select digest from answers')
+  assert.equal(digest, createHash('sha256').update(JSON.stringify(coffee)).digest('hex'), 'the version before compares this and nothing else')
+  await query('update answers set call = null')                    // so it looks when the version before gave the answer
+  assert.deepEqual(await ledger('payments', 'POST /entries', coffee, 'one'), { status: 200, body })
 })
 
 test('Twenty pence are missing', async () => {

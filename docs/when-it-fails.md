@@ -16,6 +16,7 @@ Nobody expects you to mend the code at night. Bring back what worked, then write
    | `a call failed`, with `at` | A mistake in our code, or the database was gone for a moment. `at` names the file and the line | Go back if it is new. A few calls at one moment are harmless, they come again |
    | `waits for the database`, again and again | The database does not answer | `pave app status ledger` shows it. Platform is on call for it |
    | `failed`, right after a start | The program can't start. `at` says where. A step in `tables/` that does not work stops it too, and the old version goes on | Go back |
+   | `did not end well` | Something took too long when the program stopped. The platform starts the next one | Nothing, if the next one runs |
    | `call` with `status` 409 or 422 | Another app sends entries that we refuse. Nothing wrong gets into the book | Tell the team of `caller` in the morning |
    | Nothing at all | It may not be this app | `pave app list` shows what else is down |
 3. **It goes on hurting somebody?** `pave app pause ledger` stops it and keeps its data. One person is enough for that.

@@ -15,9 +15,9 @@ export async function answerOnce(call: Call, work: (query: Query) => Promise<Ans
   return together(async query => {
     const [first] = await query('insert into answers (key, digest, call) values ($1, $2, $3) on conflict do nothing returning key', [key, digest, call.what])
     if (!first) {
-      // The version before may have given the answer, or may be asked next. It knows the digest of the body only.
+      // During a release the version before answers beside this one. It knows the digest of the body, and no address.
       const [before] = await query('select digest, call, body from answers where key = $1', [key])
-      if (before.digest !== digest || (before.call !== null && before.call !== call.what)) throw new Refused(409, 'This Idempotency-Key was used before, with something else in the call. Please take a new key for new work.')
+      if (before.digest !== digest || (before.call ?? call.what) !== call.what) throw new Refused(409, 'This Idempotency-Key was used before, with something else in the call. Please take a new key for new work.')
       return { body: before.body }
     }
     const answer = await work(query)

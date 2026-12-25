@@ -89,6 +89,15 @@ test('The bank speaks twice about one day', async () => {
   for (const day of ['2026-02-30', '0000-01-01', 'Monday', 20261228]) assert.equal((await tell(1250, 'three', day)).status, 422)
 })
 
+test('Payments speaks for the bank', async () => {
+  for (const who of ['payments', 'refunds']) {
+    const { status, body } = await ledger(who, 'POST /bank-figures', { day: '2026-12-28', balance: 1250 }, 'one')
+    assert.equal(status, 403)
+    assert.match(body.message, new RegExp(`openTo: \\{${who}: \\[bank\\]\\}`))
+  }
+  assert.deepEqual(await query('select balance from bank_figures'), [])
+})
+
 test('it says that it is ready, and prints nothing about whose money it is', async () => {
   await ledger('payments', 'POST /entries', coffee, 'one')
   assert.equal((await fetch(`${api.address}/ready`)).status, 200)

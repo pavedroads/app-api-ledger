@@ -10,7 +10,7 @@ export const start = () => serve({
   'POST /entries': { action: 'write', answer: addEntry },
   'GET /balances': { action: 'read', answer: async () => ({ body: { balances: await balances() } }) },
   'GET /balances/:business': { action: 'read', answer: async ({ path }) => ({ body: await balanceOf(path.business) }) },
-  'POST /bank-figures': { action: 'write', answer: addBankFigure }
+  'POST /bank-figures': { action: 'bank', answer: addBankFigure }
 })
 
 async function addEntry(call: Call) {

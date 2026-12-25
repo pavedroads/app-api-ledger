@@ -84,3 +84,8 @@ The ledger SHALL keep each figure that payouts brings from the bank. The last on
 
 - **WHEN** payouts runs a second time on one day and brings another figure
 - **THEN** both are kept, and the daily check takes the second one
+
+#### Scenario: Payments speaks for the bank
+
+- **WHEN** payments, which may write entries, brings a figure of the bank
+- **THEN** the answer is 403, and the figure is not kept, so a mistake in another app can't make the daily check believe it

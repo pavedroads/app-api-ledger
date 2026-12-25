@@ -11,7 +11,7 @@ components:
     openTo:
       payments: [write]
       refunds: [write]
-      payouts: [read, write]
+      payouts: [read, write, bank]
     uses: [db]
     objectives: {within: 250 ms}
   daily-check:

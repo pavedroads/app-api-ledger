@@ -33,7 +33,7 @@ Every promise stands in [openspec/](openspec/), and each has a test of the same 
 | `POST /entries` | payments, refunds, payouts | 201 when it is new, 200 when exactly this entry is there already |
 | `GET /balances` | payouts | every business that we owe something |
 | `GET /balances/{business}` | payouts | one business. Less than nought means that it owes us |
-| `POST /bank-figures` | payouts | what the bank says lies there, after the payouts of a day |
+| `POST /bank-figures` | payouts alone, with `bank` behind its name in `app.yaml` | what the bank says lies there, after the payouts of a day |
 
 An entry looks like this. Each `POST` has an `Idempotency-Key`, so a caller that heard nothing can ask again.
 

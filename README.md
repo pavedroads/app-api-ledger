@@ -78,3 +78,5 @@ The last command starts the book on your laptop, with a few invented entries in 
 A merge into `main` runs in development by itself, and then in staging. Production needs a yes from an approver of Settlement: `pave release promote ledger`.
 
 How to run it: [docs/run.md](docs/run.md). When it fails: [docs/when-it-fails.md](docs/when-it-fails.md).
+
+<!-- A trial: this line comes in only with a yes. -->

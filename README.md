@@ -1,12 +1,61 @@
 # ledger
 
-Knows whose money is whose
+Knows whose money is whose.
 
-It belongs to the team settlement. Who may call it stands in [app.yaml](app.yaml), and what it promises stands in [openspec/](openspec/).
+This is the book of Paved Roads, an invented payments company, in double entry. When a customer pays £12.50 at a café, the money lies at the bank, we owe the café most of it, and a small fee is ours. The book has one entry for that, and its lines add up to nought:
+
+| Entry `payment:pay_…` | Pence | It means |
+|---|---|---|
+| `bank` | 1250 | so much more lies at the bank for our customers |
+| `biz_…` | -1228 | so much more we owe this business |
+| `fees` | -22 | so much more is ours |
+
+It belongs to the team Settlement. People never call it, only three of our apps do.
+
+## What it promises
+
+- An entry is in the book **once or not at all, never half**. Twenty callers at once and a crash in the middle change nothing about that.
+- An entry is **never changed and never deleted**. The program may not do it even by mistake, because its account in the database has no right to.
+- Each workday at six, `daily-check` reads the whole book, compares it with the bank, and says **in one sentence** whether all is well:
+
+  > Every entry adds up to nought, and the bank has exactly what our book says: £1,250.00 on 28 December.
+
+  > The bank has £12.50 less than our book: on 28 December it said £1,237.50, and our account bank held £1,250.00.
+
+  After the second one it fails, and somebody of Settlement looks.
+
+Every promise stands in [openspec/](openspec/), and each has a test of the same name.
+
+## Who calls it
+
+| Call | Who | Answer |
+|---|---|---|
+| `POST /entries` | payments, refunds, payouts | 201 when it is new, 200 when exactly this entry is there already |
+| `GET /balances` | payouts | every business that we owe something |
+| `GET /balances/{business}` | payouts | one business. Less than nought means that it owes us |
+| `POST /bank-figures` | payouts | what the bank says lies there, after the payouts of a day |
+
+An entry looks like this. Each `POST` has an `Idempotency-Key`, so a caller that heard nothing can ask again.
+
+```json
+{"entry": "payment:pay_abcdefgh12345678", "at": "2026-12-25T03:10:00Z",
+ "lines": [{"account": "bank", "amount": 1250}, {"account": "biz_cornercafe000001", "amount": -1228}, {"account": "fees", "amount": -22}]}
+```
+
+## When it says no
+
+| Number | What happened | What to do |
+|---|---|---|
+| 400 | There was no `Idempotency-Key`, or no JSON | Send both |
+| 401, 403 | We don't know you, or your app may not do this | The answer names the line in [app.yaml](app.yaml) that would open it. Settlement decides |
+| 409 | The book has another entry of this name, or you used this key for something else | Nothing was written, and asking again does not help. To correct an entry, write a second one that turns its lines round |
+| 422 | The entry has a mistake, such as lines that do not add up | Nothing was written. The answer says which part is wrong |
+
+Any other number: ask again with the same key. An entry is never there twice.
 
 ## Try it
 
-You need Node 26, and Docker for the last command.
+You need Node 26 and Docker.
 
 ```sh
 npm ci
@@ -14,49 +63,18 @@ npm test
 pave app run
 ```
 
-The last command starts the app on your laptop, and says where it answers.
+The last command starts the book on your laptop, with a few invented entries in it, and prints a ready call for each of the three apps. To see the sentence of the morning: `pave app run --component daily-check`.
 
-## Your first change
+## Where things are
 
-Let the app greet somebody. It takes ten minutes, and you see every part once.
-
-1. **Say what you want.** Add this to `openspec/specs/api/spec.md`:
-
-   ```md
-   ### Requirement: It greets
-
-   `GET /hello/<name>` SHALL greet whoever is named.
-
-   #### Scenario: Yuki says hello
-
-   - **WHEN** somebody calls `GET /hello/Yuki`
-   - **THEN** the answer is `Hello, Yuki`
-   ```
-2. **Write the test**, with the name of the scenario, in `tests/api.test.ts`:
-
-   ```ts
-   test('Yuki says hello', async t => {
-     const { address } = await start(t, 'api')
-     const answer = await fetch(`${address}/hello/Yuki`)
-     assert.deepEqual(await answer.json(), { message: 'Hello, Yuki' })
-   })
-   ```
-   `npm test` fails now. That is right.
-3. **Write the code**: one more route in `src/api.ts`:
-
-   ```ts
-   'GET /hello/:name': { action: 'anybody', answer: ({ path }) => ({ body: { message: `Hello, ${path.name}` } }) },
-   ```
-4. **Send it.** Make a branch, push it, and open a pull request. Its page has the address of a preview.
-
-## What next
-
-| You want | Do this |
+| Folder | What is in it |
 |---|---|
-| Another app may call you | Give the route an action, such as `read`, and write `openTo: {merchant-app: [read]}` in `app.yaml` |
-| Call another app | `calls: [payments]` in `app.yaml`, then `call('payments', 'GET /holds/r-17')` |
-| Keep something | `pave app add db --type database`, a file in [tables/](tables/), then `query(...)` |
-| A call that comes twice does its work once | `answer: call => answerOnce(call, async query => { ... })` |
-| Do work later, or at night | `pave app add sender --type worker`, or `pave app add tidy --type job` |
+| [src/book/](src/book/) | What an entry is, how it gets into the book, what we owe, and the sentence of the morning |
+| [src/api.ts](src/api.ts), [src/daily-check.ts](src/daily-check.ts) | The two components. The first answers calls, the second runs each workday at six |
+| [src/platform/](src/platform/) | How a program of ours speaks with the platform. It is the same in every app |
+| [tables/](tables/) | The steps that make the tables. The rights on the book stand here too |
+| [tests/](tests/) | One test for each promise. Two of them start a real PostgreSQL |
 
-How to run it: [docs/run.md](docs/run.md). When it fails: [docs/when-it-fails.md](docs/when-it-fails.md). What speaks with the platform: [src/platform/](src/platform/).
+A merge into `main` runs in development by itself, and then in staging. Production needs a yes from an approver of Settlement: `pave release promote ledger`.
+
+How to run it: [docs/run.md](docs/run.md). When it fails: [docs/when-it-fails.md](docs/when-it-fails.md).

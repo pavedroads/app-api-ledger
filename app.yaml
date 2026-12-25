@@ -6,4 +6,22 @@ purpose: Knows whose money is whose
 tier: critical
 data: confidential
 components:
-  api: {type: api}
+  api:
+    type: api
+    openTo:
+      payments: [write]
+      refunds: [write]
+      payouts: [read, write]
+    uses: [db]
+    objectives: {within: 250 ms}
+  daily-check:
+    type: job
+    schedule: "0 6 * * 1-5"
+    uses: [db]
+    objectives: {within: 30 minutes}
+resources:
+  db:
+    type: database
+    purpose: Holds every entry
+    keep: 5 years
+    environments: {production: {size: medium}}

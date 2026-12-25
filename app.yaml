@@ -1,0 +1,9 @@
+apiVersion: pavedroads.dev/v1
+kind: App
+name: ledger
+owner: settlement
+purpose: Knows whose money is whose
+tier: critical
+data: confidential
+components:
+  api: {type: api}

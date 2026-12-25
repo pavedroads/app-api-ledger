@@ -55,7 +55,7 @@ Any other number: ask again with the same key. An entry is never there twice.
 
 ## Try it
 
-You need Node 26 and Docker.
+You need Node 26 and Docker. The last command also needs [`pave`](https://github.com/pavedroads/pave/blob/main/docs/install.md).
 
 ```sh
 npm ci

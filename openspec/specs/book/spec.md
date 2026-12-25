@@ -78,7 +78,12 @@ A balance SHALL be added up from the book at the moment somebody asks. The list 
 
 ### Requirement: The last word of the bank
 
-The ledger SHALL keep each figure that payouts brings from the bank. The last one counts, also when there are two for one day.
+The ledger SHALL keep each figure that payouts brings from the bank. The last one counts, also when there are two for one day. The figure MAY bring the moment at which the bank said it (`at`). Without one, the moment at which we hear it counts.
+
+#### Scenario: The figure of the bank comes a minute late
+
+- **WHEN** the bank speaks at 02:31, a customer pays at 02:32, and the figure reaches us at 02:33
+- **THEN** the figure counts for 02:31, and the payment is no mistake
 
 #### Scenario: The bank speaks twice about one day
 

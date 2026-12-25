@@ -32,7 +32,7 @@ The job SHALL print one sentence. It SHALL end well when everything adds up, and
 
 ### Requirement: Payments never stop
 
-Customers pay at night too. So the job SHALL compare the figure of the bank with our account as it was when the bank spoke. Payments and refunds of the minute before may still have been on their way. They are no mistake, and the sentence names what they come to. A payout is never on its way, because the bank speaks after it took the payouts.
+Customers pay at night too. So the job SHALL compare the figure of the bank with our account as it was when the bank spoke. An entry is written only after the money has moved at the bank. So whatever stood in the book at that moment has to be there, to the penny. Only what had begun by then and was written later may have been on its way, and it SHALL explain the difference exactly. Then the sentence names what it comes to.
 
 #### Scenario: Customers pay between the payout and the check
 
@@ -41,9 +41,24 @@ Customers pay at night too. So the job SHALL compare the figure of the bank with
 
 #### Scenario: A refund was on its way
 
-- **WHEN** the bank gives its figure while a refund of £4.00 is five seconds old
+- **WHEN** the bank gives its figure while a refund of £4.00 is five seconds old, and its entry comes a moment later
 - **THEN** the job ends well and says that £4.00 was on its way
 - **AND** with one penny more it fails
+
+#### Scenario: Money is gone, and somebody paid just before
+
+- **WHEN** £5.00 are missing at the bank, and a payment of £12.34 was on its way
+- **THEN** the job fails, because the payment does not explain £5.00
+
+#### Scenario: The card processor was silent for an hour
+
+- **WHEN** a payment of long ago is confirmed just when the bank speaks, so its entry comes later
+- **THEN** the job ends well
+
+#### Scenario: The bank of the customer said no a moment later
+
+- **WHEN** a refund stood in the book, the money came back, and the entry about that was written after the bank spoke
+- **THEN** the job ends well
 
 #### Scenario: The bank forgot a payout
 

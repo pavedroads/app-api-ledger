@@ -98,6 +98,16 @@ test('The bank speaks twice about one day', async () => {
   for (const day of ['2026-02-30', '0000-01-01', 'Monday', 20261228]) assert.equal((await tell(1250, 'three', day)).status, 422)
 })
 
+test('The figure of the bank comes a minute late', async () => {
+  const said = new Date(Date.now() - 60_000).toISOString(), tell = (at: unknown, key: string) => ledger('payouts', 'POST /bank-figures', { day: '2026-12-28', balance: 1250, at }, key)
+  assert.equal((await tell(said, 'one')).status, 201)
+  assert.equal((await tell(said, 'two')).status, 201, 'two runs asked the bank in the same moment')
+  assert.deepEqual(await query('select said from bank_figures'), [{ said: new Date(said) }])
+  assert.equal((await tell('2099-01-01T00:00:00Z', 'three')).status, 201)
+  assert.deepEqual(await query('select 1 as one from bank_figures where said > now()'), [], 'nobody speaks from the future, or it would be the last word for ever')
+  assert.equal((await tell('yesterday', 'four')).status, 422)
+})
+
 test('Payments speaks for the bank', async () => {
   for (const who of ['payments', 'refunds']) {
     const { status, body } = await ledger(who, 'POST /bank-figures', { day: '2026-12-28', balance: 1250 }, 'one')

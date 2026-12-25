@@ -27,8 +27,9 @@ It printed one sentence: `pave app logs ledger --component daily-check --since 1
 
 | You read | Where to look first |
 |---|---|
-| `The bank has £12.50 less than our book` | One payment or refund of exactly this amount, around half past two. A payment that the card processor confirmed late looks like this, and tomorrow's check is well again |
-| `The bank has £12.50 more than our book` | An entry that is missing here. Does `recorder` of payments run, and does no message wait there? It can also be a refund that never reached the customer |
+| `The bank has £12.50 less than our book` | A refund whose entry is missing here. Does `sender` of refunds run, and does no message wait there? If all is well there, money left the bank past our book: ask the bank for its list of that day |
+| `The bank has £12.50 more than our book` | A payment whose entry is missing here. Does `recorder` of payments run, and does no message wait there? It can also be a refund that never reached the customer |
+| An amount that no payment and no refund has | Somebody paid in the very moment when the bank spoke, and that is in the amount too. The bank speaks again after the next payout, and in a quiet minute the sentence names the loss alone |
 | The same amount every day | Something happened outside the book. Ask the bank for its list of that day |
 | `The entry … does not add up to nought` | Our program can't write such an entry, and nobody can change one through it. So somebody was in the database. Change nothing, stop the payouts, and call Security |
 | The day in the sentence is an old one | The bank told us nothing since. It says something after each payout, so look why `payout-file` did not get to its end: `pave app logs payouts --component payout-file --since 1d` |

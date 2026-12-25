@@ -22,7 +22,7 @@ It belongs to the team Settlement. People never call it, only three of our apps 
 
   > The bank has £12.50 less than our book: on 28 December it said £1,237.50, and our account bank held £1,250.00.
 
-  After the second one it fails, and somebody of Settlement looks.
+  After the second one it fails, and somebody of Settlement looks. While very many customers pay in the same second, a small loss can hide behind what is on its way. In a quiet minute it shows.
 
 Every promise stands in [openspec/](openspec/), and each has a test of the same name.
 
